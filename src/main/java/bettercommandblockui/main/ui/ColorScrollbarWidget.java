@@ -13,6 +13,7 @@ import org.joml.Matrix4f;
 import org.joml.Quaternionf;
 
 public class ColorScrollbarWidget extends ScrollbarWidget{
+    boolean locked = false;
     int color;
     public ColorScrollbarWidget(int x, int y, int width, int height, Component message, ColorPicker.COLOR color) {
         super(x, y, width, height, message, true);
@@ -20,10 +21,15 @@ public class ColorScrollbarWidget extends ScrollbarWidget{
             case RED -> 0xFF0000;
             case GREEN -> 0x00FF00;
             case BLUE -> 0x0000FF;
+            case ALPHA -> 0xFFFFFF;
         };
         this.color = 0xFF000000 | colorInt;
         setScale(width*2);
         this.barLength = 1;
+    }
+
+    public void setLocked(boolean value){
+        locked = value;
     }
 
     @Override
@@ -31,7 +37,7 @@ public class ColorScrollbarWidget extends ScrollbarWidget{
         graphics.pose().pushMatrix();
         graphics.pose().translate(getX() + getWidth()/2.0f, getY() + getHeight()/2.0f);
         graphics.pose().rotate((float) (0.5f * Math.PI));
-        graphics.fillGradient(-getHeight()/2, -getWidth()/2, getHeight()/2, getWidth()/2, color, 0xFF000000);
+        graphics.fillGradient(-getHeight()/2, -getWidth()/2, getHeight()/2, getWidth()/2, locked ? (color & 0xFF7F7F7F) : color, 0xFF000000);
         graphics.pose().popMatrix();
     }
 

@@ -22,6 +22,8 @@ import org.joml.Quaternionf;
 import java.util.LinkedList;
 import java.util.List;
 
+import static bettercommandblockui.main.BetterCommandBlockUI.*;
+
 public class SideWindow implements Renderable, GuiEventListener {
     protected static final WidgetSprites COPY_BUTTON_TEXTURES = new WidgetSprites(
             Identifier.parse("bettercommandblockui:button_copy_enabled"),
@@ -31,6 +33,7 @@ public class SideWindow implements Renderable, GuiEventListener {
 
     private static int piFraction = 4;
     private static double piSetting = 0.0;
+    private static boolean alpha = false;
 
     int x, y, width, height;
     int topMargin = 5;
@@ -41,8 +44,9 @@ public class SideWindow implements Renderable, GuiEventListener {
     Screen screen;
 
     String piFractionInputText = "2π / ";
-    EditBox piFractionInput, piOutput, colorTextR, colorTextG, colorTextB, colorHex, colorInt;
-    ColorScrollbarWidget colorSliderR, colorSliderG, colorSliderB;
+    EditBox piFractionInput, piOutput, colorTextR, colorTextG, colorTextB, colorTextA, colorHex, colorInt;
+    ColorScrollbarWidget colorSliderR, colorSliderG, colorSliderB, colorSliderA;
+    Checkbox outputAlpha;
     NotchedSlider piSlider;
     RotationIndicator piRotationIndicator;
     Button configButton;
@@ -175,7 +179,7 @@ public class SideWindow implements Renderable, GuiEventListener {
         this.colorTextG = (EditBox) addWidget(
                 new EditBox(
                         textRenderer,
-                        x + leftMargin + textRenderer.width("R:"),
+                        x + leftMargin + textRenderer.width("G:"),
                         posY,
                         30,
                         10,
@@ -211,7 +215,7 @@ public class SideWindow implements Renderable, GuiEventListener {
         this.colorTextB = (EditBox) addWidget(
                 new EditBox(
                         textRenderer,
-                        x + leftMargin + textRenderer.width("R:"),
+                        x + leftMargin + textRenderer.width("B:"),
                         posY,
                         30,
                         10,
@@ -243,13 +247,66 @@ public class SideWindow implements Renderable, GuiEventListener {
         });
         this.colorTextB.setValue("" + ColorPicker.getColor(ColorPicker.COLOR.BLUE));
 
+        posY += 14;
+        this.colorTextA = (EditBox) addWidget(
+                new EditBox(
+                        textRenderer,
+                        x + leftMargin + textRenderer.width("A:"),
+                        posY,
+                        30,
+                        10,
+                        Component.nullToEmpty("")
+                )
+        );
+        this.colorTextA.setMaxLength(3);
+        this.colorTextA.setResponder((input)->{
+            int value = 0;
+            try {
+                value = Integer.parseInt(input);
+            } catch (NumberFormatException ignored){}
+            ColorPicker.setColor(ColorPicker.COLOR.ALPHA, value);
+            this.colorSliderA.updatePos(value/255.0);
+        });
+        this.colorSliderA = (ColorScrollbarWidget) addWidget(
+                new ColorScrollbarWidget(
+                        x + leftMargin + 40,
+                        posY,
+                        48,
+                        10,
+                        Component.nullToEmpty(""),
+                        ColorPicker.COLOR.ALPHA
+                )
+        );
+        this.colorSliderA.setChangedListener((pos)->{
+            this.colorTextA.setValue(""+((int)(Math.round(pos * 255.0))));
+            this.updateColorOutputs();
+        });
+        this.colorSliderA.setLocked(!alpha);
+        this.colorTextA.setValue("" + ColorPicker.getColor(ColorPicker.COLOR.ALPHA));
+        this.colorTextA.setEditable(alpha);
+
+        this.outputAlpha = (Checkbox) addWidget(
+                Checkbox.builder(Component.nullToEmpty(""), screen.getFont())
+                        .pos(colorSliderA.getX() + colorSliderA.getWidth() + 2, posY - 3)
+                        .selected(alpha)
+                        .onValueChange(new Checkbox.OnValueChange() {
+                            @Override
+                            public void onValueChange(Checkbox checkbox, boolean checked) {
+                                alpha = checked;
+                                colorSliderA.setLocked(!alpha);
+                                colorTextA.setEditable(alpha);
+                                updateColorOutputs();
+                            }
+                        })
+                        .build());
+
         posY += 16;
         this.colorHex = (EditBox) addWidget(
                 new OutputTextFieldWidget(
                         textRenderer,
                         x + leftMargin + textRenderer.width("R:"),
                         posY,
-                        60,
+                        80,
                         10,
                         Component.nullToEmpty("")
                 )
@@ -261,7 +318,7 @@ public class SideWindow implements Renderable, GuiEventListener {
                         textRenderer,
                         x + leftMargin + textRenderer.width("R:"),
                         posY,
-                        60,
+                        80,
                         10,
                         Component.nullToEmpty("")
                 )
@@ -278,9 +335,9 @@ public class SideWindow implements Renderable, GuiEventListener {
     }
 
     public void updateColorOutputs(){
-        colorHex.setValue(""+ColorPicker.getInteger());
-        String hexText = ColorPicker.getHexString().toUpperCase();
-        colorInt.setValue("#"+"0".repeat(6-hexText.length())+hexText);
+        colorInt.setValue(""+ColorPicker.getInteger(alpha));
+        String hexText = ColorPicker.getHexString(alpha).toUpperCase();
+        colorHex.setValue("#"+"0".repeat((alpha ? 8 : 6)-hexText.length())+hexText);
     }
 
     @Override
@@ -306,7 +363,11 @@ public class SideWindow implements Renderable, GuiEventListener {
         graphics.text(this.textRenderer, "B:", x + leftMargin, colorTextB.getY(), 0xFF0000FF);
         this.colorTextB.extractRenderState(graphics, mouseX, mouseY, delta);
         this.colorSliderB.extractRenderState(graphics, mouseX, mouseY, delta);
-        graphics.fill(x + leftMargin, colorHex.getY(), x + leftMargin + 7, colorHex.getY() + 24, 0xFF000000 | ColorPicker.getInteger());
+        graphics.text(this.textRenderer, "A:", x + leftMargin, colorTextA.getY(), alpha ? 0xFFFFFFFF : 0xFF808080);
+        this.colorTextA.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.colorSliderA.extractRenderState(graphics, mouseX, mouseY, delta);
+        this.outputAlpha.extractRenderState(graphics, mouseX, mouseY, delta);
+        graphics.fill(x + leftMargin, colorHex.getY(), x + leftMargin + 7, colorHex.getY() + 24, 0xFF000000 | ColorPicker.getInteger(alpha));
         this.colorHex.extractRenderState(graphics, mouseX, mouseY, delta);
         this.colorInt.extractRenderState(graphics, mouseX, mouseY, delta);
     }
