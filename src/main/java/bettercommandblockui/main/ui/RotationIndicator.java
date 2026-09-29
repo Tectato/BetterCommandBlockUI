@@ -1,17 +1,13 @@
 package bettercommandblockui.main.ui;
 
 import bettercommandblockui.main.BetterCommandBlockUI;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.AbstractWidget;
-import net.minecraft.client.renderer.rendertype.RenderType;
 import net.minecraft.network.chat.Component;
-import org.joml.AxisAngle4d;
-import org.joml.Quaternionf;
 import org.joml.Vector2d;
 
 public class RotationIndicator extends AbstractWidget {
@@ -68,6 +64,12 @@ public class RotationIndicator extends AbstractWidget {
 
     public boolean clicked(double mouseX, double mouseY){
         return midPos.distance(new Vector2d(mouseX, mouseY)) <= getWidth() / 2.0;
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy){
+        onDrag(click, dx, dy);
+        return true;
     }
 
     @Override

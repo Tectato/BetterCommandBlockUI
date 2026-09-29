@@ -16,7 +16,6 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.core.Direction;
-import org.lwjgl.glfw.GLFW;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -182,8 +181,8 @@ public class BetterCommandBlockUI implements ClientModInitializer {
         keybindCategory = KeyMapping.Category.register(Identifier.parse("key.category.bcbui.keybinds"));
         areaSelectionInput = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.bcbui.areaselectioninput",
-                InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_SEMICOLON,
+                InputConstants.Type.KEYBOARD,
+                InputConstants.UNKNOWN.getValue(),
                 keybindCategory));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

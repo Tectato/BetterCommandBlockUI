@@ -7,6 +7,7 @@ import bettercommandblockui.main.ui.MultiLineCommandSuggestor;
 import bettercommandblockui.main.ui.MultiLineTextFieldWidget;
 import bettercommandblockui.main.ui.SideWindow;
 import bettercommandblockui.mixin.ScreenAccessor;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -22,15 +23,12 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.GameNarrator;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.MutableComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.BaseCommandBlock;
-import org.joml.Matrix3x2fStack;
-import org.lwjgl.glfw.GLFW;
 
 import java.time.Duration;
 
@@ -307,7 +305,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
 
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY){
-        if(click.button() == 0) {
+        if(click.button() == 1) {
             if(showSideWindow && sideWindow.mouseDragged(click, deltaX, deltaY)) return true;
             if(showOutput){
                 return this.previousOutputTextField.mouseDragged(click, deltaX, deltaY);
@@ -320,7 +318,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
     @Override
     public boolean mouseReleased(MouseButtonEvent click){
         if(showSideWindow && sideWindow.mouseReleased(click)) return true;
-        if(click.button() == 0){
+        if(click.button() == 1){
             if(showOutput){
                 return this.previousOutputTextField.mouseReleased(click);
             }
@@ -333,7 +331,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
     public boolean keyPressed(KeyEvent input) {
         if(showSideWindow && sideWindow.isFocused() && sideWindow.keyPressed(input)) return true;
         int keyCode = input.input();
-        if(keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if(keyCode == InputConstants.KEY_LSHIFT || keyCode == InputConstants.KEY_RSHIFT) {
             if (showOutput) {
                 this.previousOutputTextField.keyPressed(input);
             } else {
@@ -347,7 +345,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
         if (super.keyPressed(input)) {
             return true;
         }
-        if (updated && !IGNORE_ENTER && (keyCode == GLFW.GLFW_KEY_ENTER || keyCode == GLFW.GLFW_KEY_KP_ENTER)) {
+        if (updated && !IGNORE_ENTER && (keyCode == InputConstants.KEY_RETURN || keyCode == InputConstants.KEY_NUMPADENTER)) {
             this.commitAndClose();
             return true;
         }

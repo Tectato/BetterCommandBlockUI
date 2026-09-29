@@ -6,6 +6,7 @@ import bettercommandblockui.main.BetterCommandBlockUI;
 import bettercommandblockui.main.util.Pair;
 import bettercommandblockui.mixin.EditBoxAccessor;
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
 import me.shurik.betterhighlighting.api.BuiltinGrammar;
 import me.shurik.betterhighlighting.api.TextMateRegistry;
@@ -429,10 +430,10 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
     @Override
     public boolean keyPressed(KeyEvent input) {
         int keyCode = input.input();
-        if(keyCode == 340){
+        if(keyCode == InputConstants.KEY_LSHIFT){
             LShiftPressed = true;
         }
-        if(keyCode == 344){
+        if(keyCode == InputConstants.KEY_RSHIFT){
             RShiftPressed = true;
         }
 
@@ -463,7 +464,7 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
             return true;
         }
         switch (keyCode) {
-            case 263: {
+            case InputConstants.KEY_LEFT: {
                 if (Minecraft.getInstance().hasControlDown()) {
                     //this.setCursor(this.getWordSkipPosition(-1), Screen.hasShiftDown());
                     this.moveCursorTo(getCursorPosition() + getWordLength(-1), Minecraft.getInstance().hasShiftDown());
@@ -473,15 +474,15 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
                 }
                 return true;
             }
-            case 264:{//DOWN
+            case InputConstants.KEY_DOWN:{//DOWN
                 this.moveCursorVertical(1);
                 return true;
             }
-            case 265:{//UP
+            case InputConstants.KEY_UP:{//UP
                 this.moveCursorVertical(-1);
                 return true;
             }
-            case 262: {
+            case InputConstants.KEY_RIGHT: {
                 if (Minecraft.getInstance().hasControlDown()) {
                     //this.setCursor(this.getWordSkipPosition(1), Screen.hasShiftDown());
                     this.moveCursorTo(getCursorPosition() + getWordLength(1), Minecraft.getInstance().hasShiftDown());
@@ -491,24 +492,24 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
                 }
                 return true;
             }
-            case 259: {
+            case InputConstants.KEY_BACKSPACE: {
                 if (accessor.getIsEditable()) {
                     this.erase(-1);
                 }
                 return true;
             }
-            case 261: {
+            case InputConstants.KEY_DELETE: {
                 if (accessor.getIsEditable()) {
                     this.erase(1);
                 }
                 return true;
             }
-            case 268: {
+            case InputConstants.KEY_HOME: {
                 this.moveCursorToStart(Minecraft.getInstance().hasShiftDown());
                 updateScrollPositions();
                 return true;
             }
-            case 269: {
+            case InputConstants.KEY_END: {
                 this.moveCursorToEnd(Minecraft.getInstance().hasShiftDown());
                 updateScrollPositions();
                 return true;
@@ -520,10 +521,10 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
     @Override
     public boolean keyReleased(KeyEvent input) {
         int keyCode = input.input();
-        if(keyCode == 340){
+        if(keyCode == InputConstants.KEY_LSHIFT){
             LShiftPressed = false;
         }
-        if(keyCode == 344){
+        if(keyCode == InputConstants.KEY_RSHIFT){
             RShiftPressed = false;
         }
         return super.keyReleased(input);
@@ -881,7 +882,7 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
         if (accessor.getCanLoseFocus()) {
             this.setFocused(hovered);
         }
-        if(this.isFocused() && hovered && click.button() == 0) {
+        if(this.isFocused() && hovered && click.button() == 1) {
             int previousIndex = accessor.getCursorPos();
             this.moveCursorTo(pointToIndex(mouseX, mouseY), Minecraft.getInstance().hasShiftDown());
             cursorPosPreference = new Pair<>((int)mouseX, (int)mouseY);
@@ -918,6 +919,17 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
         }
         scrollX.mouseMoved(mouseX, mouseY);
         scrollY.mouseMoved(mouseX, mouseY);
+    }
+
+    @Override
+    public boolean mouseDragged(final MouseButtonEvent click, final double dx, final double dy) {
+        if (this.isHovered() && this.isFocused()){
+            onDrag(click, dx, dy);
+            return true;
+        }
+        scrollX.onDrag(click, dx, dy);
+        scrollY.onDrag(click, dx, dy);
+        return false;
     }
 
     @Override

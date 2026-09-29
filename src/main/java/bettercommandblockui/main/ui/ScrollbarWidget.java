@@ -134,13 +134,19 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     @Override
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy){
+        onDrag(click, dx, dy);
+        return true;
+    }
+
+    @Override
     public void onDrag(MouseButtonEvent click, double distX, double distY){
         if(dragging) {
             double posBefore = pos;
             if (horizontal) {
-                pos = Math.min(Math.max(pos + distX/(length-barLength), 0), 1);
+                pos = Math.clamp(pos + distX / (length - barLength), 0, 1);
             } else {
-                pos = Math.min(Math.max(pos + distY/(length-barLength), 0), 1);
+                pos = Math.clamp(pos + distY / (length - barLength), 0, 1);
             }
             if ((changedListener != null) && (Math.abs(posBefore-pos) > 0.0d)){
                 changedListener.accept(pos);
@@ -155,7 +161,7 @@ public class ScrollbarWidget extends AbstractWidget {
     }
 
     public void updatePos(double newPos){
-        this.pos = Math.max(Math.min(newPos,1),0);
+        this.pos = Math.clamp(newPos, 0, 1);
     }
 
     public double getPos(){

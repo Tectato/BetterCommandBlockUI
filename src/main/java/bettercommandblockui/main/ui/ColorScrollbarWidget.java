@@ -75,6 +75,12 @@ public class ColorScrollbarWidget extends ScrollbarWidget{
     }
 
     @Override
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy){
+        onDrag(click, dx, dy);
+        return true;
+    }
+
+    @Override
     public void onDrag(MouseButtonEvent click, double distX, double distY){
         if(dragging) {
             double posBefore = pos;

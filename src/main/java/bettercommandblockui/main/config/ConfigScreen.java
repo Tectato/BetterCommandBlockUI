@@ -4,6 +4,7 @@ import bettercommandblockui.main.BetterCommandBlockUI;
 import bettercommandblockui.main.ui.MultiLineCommandSuggestor;
 import bettercommandblockui.main.ui.MultiLineTextFieldWidget;
 import bettercommandblockui.main.ui.screen.AbstractBetterCommandBlockScreen;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.Minecraft;
@@ -18,7 +19,6 @@ import net.minecraft.client.input.KeyEvent;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.TextColor;
-import org.lwjgl.glfw.GLFW;
 
 @Environment(EnvType.CLIENT)
 public class ConfigScreen extends Screen {
@@ -257,7 +257,7 @@ public class ConfigScreen extends Screen {
     }
     @Override
     public boolean mouseDragged(MouseButtonEvent click, double deltaX, double deltaY){
-        if(click.button() == 0) {
+        if(click.button() == 1) {
             return this.textField.mouseDragged(click, deltaX, deltaY);
         }
         return false;
@@ -265,7 +265,7 @@ public class ConfigScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent click){
-        if(click.button() == 0){
+        if(click.button() == 1){
             return this.textField.mouseReleased(click);
         }
         return false;
@@ -274,7 +274,7 @@ public class ConfigScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent input) {
         int keyCode = input.input();
-        if(keyCode == GLFW.GLFW_KEY_LEFT_SHIFT || keyCode == GLFW.GLFW_KEY_RIGHT_SHIFT) {
+        if(keyCode == InputConstants.KEY_LSHIFT || keyCode == InputConstants.KEY_RSHIFT) {
             this.textField.keyPressed(input);
         }
         if (this.commandSuggestor.keyPressed(input)) {
@@ -286,7 +286,7 @@ public class ConfigScreen extends Screen {
     @Override
     public boolean keyReleased(KeyEvent input) {
         int keyCode = input.input();
-        if(keyCode == 340 || keyCode == 344){
+        if(keyCode == InputConstants.KEY_LSHIFT || keyCode == InputConstants.KEY_RSHIFT){
             this.textField.keyReleased(input);
         }
         return super.keyReleased(input);

@@ -172,14 +172,14 @@ public class NotchedSlider extends AbstractWidget {
         }
     }*/
 
-    /*@Override
-    public boolean mouseDragged(double mouseX, double mouseY, int button, double deltaX, double deltaY){
+    @Override
+    public boolean mouseDragged(MouseButtonEvent click, double dx, double dy){
         if(dragging) {
-            onDrag(mouseX, mouseY, deltaX, deltaY);
+            onDrag(click, dx, dy);
             return true;
         }
         return false;
-    }*/
+    }
 
     @Override
     public void onDrag(MouseButtonEvent click, double distX, double distY){
