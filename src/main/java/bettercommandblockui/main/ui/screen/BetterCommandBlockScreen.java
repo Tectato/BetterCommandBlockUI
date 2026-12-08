@@ -9,13 +9,13 @@ import com.mojang.blaze3d.systems.RenderSystem;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.CommandBlock;
 import net.minecraft.world.level.block.entity.CommandBlockEntity;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.ImageButton;
@@ -250,8 +250,8 @@ public class BetterCommandBlockScreen extends AbstractBetterCommandBlockScreen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         renderAsterisk(graphics, modeButton, modeButton.getValue() != priorState.type);
         renderAsterisk(graphics, conditionalModeButton, conditionalModeButton.getValue() != priorState.conditional);
         renderAsterisk(graphics, redstoneTriggerButton, redstoneTriggerButton.getValue() != priorState.needsRedstone);
@@ -260,7 +260,7 @@ public class BetterCommandBlockScreen extends AbstractBetterCommandBlockScreen {
             //context.fill(28,6,46,24, 0xFF000000);
             //context.drawBorder(27, 5, 20, 20, 0xFFA0A0A0);
             Identifier texture = BlockStateToButtonTextures(blockState).enabled();
-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, texture, 27, 5, 20, 20);
+            graphics.blitSprite(GuiPipeline.TEXTURED, texture, 27, 5, 20, 20);
             graphics.fill(27,5,46,24, 0x8F000000);
             renderAsterisk(graphics, 47, 1, wasModified());
 

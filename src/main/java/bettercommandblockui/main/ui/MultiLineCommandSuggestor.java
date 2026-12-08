@@ -1,23 +1,21 @@
 package bettercommandblockui.main.ui;
 
 import bettercommandblockui.main.util.Pair;
-import bettercommandblockui.mixin.CommandSuggestorAccessor;
+import bettercommandblockui.mixin.CommandSuggestionsAccessor;
 import bettercommandblockui.mixin.SuggestionWindowAccessor;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.Lists;
 import com.mojang.brigadier.ParseResults;
 import com.mojang.brigadier.context.CommandContextBuilder;
 import com.mojang.brigadier.context.ParsedArgument;
-import com.mojang.brigadier.context.SuggestionContext;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.CommandSuggestions;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.components.EditBox;
-import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.renderer.Rect2i;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.network.chat.Style;
 import net.minecraft.ChatFormatting;
@@ -29,21 +27,19 @@ import java.util.stream.Stream;
 public class MultiLineCommandSuggestor extends CommandSuggestions {
     private static final List<Style> HIGHLIGHT_STYLES = Stream.of(ChatFormatting.RED, ChatFormatting.GRAY, ChatFormatting.AQUA, ChatFormatting.YELLOW, ChatFormatting.GREEN, ChatFormatting.LIGHT_PURPLE, ChatFormatting.GOLD).map(Style.EMPTY::withColor).collect(ImmutableList.toImmutableList());
 
-    private CommandSuggestorAccessor accessor;
-    private Pair<Integer, Integer> startPos;
+    private CommandSuggestionsAccessor accessor;
     private int x, y;
 
     public MultiLineCommandSuggestor(Minecraft client, Screen owner, EditBox textField, Font textRenderer, boolean slashOptional, boolean suggestingWhenEmpty, int inWindowIndexOffset, int maxSuggestionSize, boolean chatScreenSized, int color) {
         super(client, owner, textField, textRenderer, slashOptional, suggestingWhenEmpty, inWindowIndexOffset, maxSuggestionSize, chatScreenSized, color);
-        accessor = (CommandSuggestorAccessor) this;
-        startPos = ((MultiLineTextFieldWidget)accessor.getInput()).getCharacterPos(0);
+        accessor = (CommandSuggestionsAccessor) this;
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
         graphics.fill(this.x - 1, this.y - 1, this.x + 1, this.y + 1, 0xff8000);
         if (accessor.getSuggestions() != null) {
-            accessor.getSuggestions().extractRenderState(graphics, mouseX, mouseY);
+            accessor.getSuggestions().extractRenderState(graphics);
         } else {
             int i = 0;
             for (FormattedCharSequence orderedText : accessor.getCommandUsage()) {
@@ -88,18 +84,18 @@ public class MultiLineCommandSuggestor extends CommandSuggestions {
      *  2-7 - Highlight
      */
     public List<Pair<Integer,Integer>> getColors(String original, int firstCharacterIndex) {
-        if(accessor.getCurrentParse() == null){
+        if(accessor.bcbui$getCurrentParse() == null){
             return new ArrayList<Pair<Integer,Integer>>();
         }
-        ParseResults<SharedSuggestionProvider> parse = accessor.getCurrentParse();
+        ParseResults<SuggestionContext> parse = accessor.bcbui$getCurrentParse().parseResults();
 
         int m;
         ArrayList<Pair<Integer,Integer>> list = Lists.newArrayList();
         list.add(new Pair<>(1,0));
         int colorIndex = -1;
-        CommandContextBuilder<SharedSuggestionProvider> commandContextBuilder = parse.getContext();
+        CommandContextBuilder<?> context = parse.getContext().getLastChild();
         do {
-            for (ParsedArgument<SharedSuggestionProvider, ?> parsedArgument : commandContextBuilder.getArguments().values()) {
+            for (ParsedArgument<?, ?> parsedArgument : context.getArguments().values()) {
                 int k;
                 colorIndex = bumpColorIndex(colorIndex);
                 if ((k = Math.max(parsedArgument.getRange().getStart() - firstCharacterIndex, 0)) >= original.length())
@@ -109,8 +105,8 @@ public class MultiLineCommandSuggestor extends CommandSuggestions {
                 list.add(new Pair<>(colorIndex + 2, k));
                 list.add(new Pair<>(1, l));
             }
-            commandContextBuilder = commandContextBuilder.getChild();
-        } while (commandContextBuilder != null);
+            context = context.getChild();
+        } while (context != null);
 
 
         if (parse.getReader().canRead() && (m = Math.max(parse.getReader().getCursor() - firstCharacterIndex, 0)) < original.length()) {

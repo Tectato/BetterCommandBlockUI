@@ -8,17 +8,17 @@
   "client": [
     "AbstractCommandBlockEditScreenAccessor",
     "ClientCommonPacketListenerImplAccessor",
-    "LocalPlayerAccessor",
     "ClientPacketListenerMixin",
     "CommandBlockMinecartMixin",
     "CommandBlockMixin",
-    "CommandSuggestorAccessor",
+    "CommandSuggestionsAccessor",
+    "EditBoxAccessor",
+    "FontAccessor",
+    "LocalPlayerAccessor",
     "MinecraftMixin",
     "ScreenAccessor",
     "ServerPlayerAccessor",
-    "SuggestionWindowAccessor",
-    "EditBoxAccessor",
-    "FontAccessor"
+    "SuggestionWindowAccessor"
   ],
   "injectors": {
     "defaultRequire": 1

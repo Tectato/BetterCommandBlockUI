@@ -3,7 +3,7 @@ package bettercommandblockui.main.ui;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -31,10 +31,10 @@ public class NotchedSlider extends AbstractWidget {
     }
 
     @Override
-    public void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
+    public void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
         //RenderSystem.setShaderTexture(0, SLIDER);
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SLIDER,
                 512,
                 16,
@@ -46,7 +46,7 @@ public class NotchedSlider extends AbstractWidget {
                 16
         );
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SLIDER,
                 512,
                 16,
@@ -58,7 +58,7 @@ public class NotchedSlider extends AbstractWidget {
                 16
         );
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SLIDER,
                 512,
                 16,
@@ -74,7 +74,7 @@ public class NotchedSlider extends AbstractWidget {
         float step = 1.0f/((float)subdivisions);
         for(int i=1; i<subdivisions; i++){
             graphics.blitSprite(
-                    RenderPipelines.GUI_TEXTURED,
+                    GuiPipeline.TEXTURED,
                     SLIDER_NOTCH,
                     4,
                     16,
@@ -89,7 +89,7 @@ public class NotchedSlider extends AbstractWidget {
 
         //RenderSystem.setShaderTexture(0, SLIDER_PICK);
         graphics.blitSprite(
-                RenderPipelines.GUI_TEXTURED,
+                GuiPipeline.TEXTURED,
                 SLIDER_PICK.get(true, isHovered),
                 (int) (getX() + (pos * getWidth()) - 4),
                 getY(),

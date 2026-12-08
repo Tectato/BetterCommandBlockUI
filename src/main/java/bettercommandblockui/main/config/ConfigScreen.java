@@ -209,10 +209,10 @@ public class ConfigScreen extends Screen {
     }
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         if(parent != null){
-            back.extractRenderState(graphics, mouseX, mouseY, delta);
+            back.extractRenderState(graphics);
         }
         if(minecraft == null || minecraft.player == null){
             graphics.centeredText(font, Component.translatable("bcbui.config.colorError"), width/2, 2, 0xffe0e0e0);
@@ -227,7 +227,7 @@ public class ConfigScreen extends Screen {
         graphics.text(font, Component.translatable("bcbui.config.wraparoundWidth"), wraparound.getX() + numberInputWidth + 4, wraparound.getY() + 2, 0xFFE0E0E0);
         graphics.text(font, Component.translatable("bcbui.config.scrollX"), scrollSpeedX.getX() + numberInputWidth + 4, scrollSpeedX.getY() + 2, 0xFFE0E0E0);
         graphics.text(font, Component.translatable("bcbui.config.scrollY"), scrollSpeedY.getX() + numberInputWidth + 4, scrollSpeedY.getY() + 2, 0xFFE0E0E0);
-        textField.extractRenderState(graphics, mouseX, mouseY, delta);
+        textField.extractRenderState(graphics);
     }
 
     public void checkboxCallback(Checkbox source, boolean checked){

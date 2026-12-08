@@ -178,7 +178,7 @@ public class BetterCommandBlockUI implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
 
-        keybindCategory = KeyMapping.Category.register(Identifier.parse("key.category.bcbui.keybinds"));
+        keybindCategory = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("bcbui","keybinds"));
         areaSelectionInput = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.bcbui.areaselectioninput",
                 InputConstants.Type.KEYBOARD,

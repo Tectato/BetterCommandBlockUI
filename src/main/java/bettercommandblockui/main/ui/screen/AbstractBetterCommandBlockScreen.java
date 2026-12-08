@@ -222,7 +222,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
 
         this.consoleCommandTextField.setValue(commandExecutor.getCommand());
 
-        this.sideWindow = this.addRenderableOnly(new SideWindow(3*this.width/4, 20, this.width/4, 7*this.height/10, (MultiLineTextFieldWidget) consoleCommandTextField, this));
+        this.sideWindow = this.addRenderableWidget(new SideWindow(3*this.width/4, 20, this.width/4, 7*this.height/10, (MultiLineTextFieldWidget) consoleCommandTextField, this));
         this.sideWindow.setVisible(showSideWindow);
         this.sideWindow.setFocused(false);
         this.showOutputButton.setTooltipVisible(!showSideWindow);
@@ -289,7 +289,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
     }
 
     public boolean scroll(double amount){
-        return commandSuggestor.mouseScrolled(Mth.clamp(amount, -1.0, 1.0));
+        return commandSuggestor.mouseScrolled(Math.clamp(amount, -1.0, 1.0));
     }
 
     public boolean mouseClicked(MouseButtonEvent click, boolean doubled){
@@ -414,20 +414,20 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
     abstract protected void syncSettingsToServer(BaseCommandBlock commandExecutor);
 
     @Override
-    public void extractRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(graphics, mouseX, mouseY, delta);
+    public void extractRenderState(final GuiGraphicsExtractor graphics) {
+        super.extractRenderState(graphics);
         //this.renderBackground(context, mouseX, mouseY, delta);
         graphics.centeredText(this.font, SET_COMMAND_TEXT, this.width / 2, 20, 0xFFFFFFFF);
         if(showOutput){
             graphics.text(this.font, PREVIOUS_OUTPUT_TEXT, this.previousOutputTextField.getX(), 40, 0xFFA0A0A0);
-            this.previousOutputTextField.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.previousOutputTextField.extractRenderState(graphics);
         } else {
             graphics.text(this.font, COMMAND_TEXT, this.consoleCommandTextField.getX(), 40, 0xFFA0A0A0);
-            this.consoleCommandTextField.extractRenderState(graphics, mouseX, mouseY, delta);
+            this.consoleCommandTextField.extractRenderState(graphics);
         }
         renderAsterisk(graphics, toggleTrackingOutputButton, toggleTrackingOutputButton.getValue() != priorState.trackOutput);
         for (Renderable drawable : ((ScreenAccessor)this).getRenderables()) {
-            if(!drawable.equals(sideWindow)) drawable.extractRenderState(graphics, mouseX, mouseY, delta);
+            if(!drawable.equals(sideWindow)) drawable.extractRenderState(graphics);
         }
         darkenCheckbox(graphics, setTrackingOutputDefaultCheckbox);
         darkenCheckbox(graphics, setShowOutputDefaultCheckbox);
@@ -435,7 +435,7 @@ public abstract class AbstractBetterCommandBlockScreen extends Screen {
         /*Matrix3x2fStack matrixStack = context.getMatrices();
         matrixStack.pushMatrix();
         matrixStack.translate(0,0,1);*/
-        sideWindow.extractRenderState(graphics, mouseX, mouseY, delta);
+        sideWindow.extractRenderState(graphics);
         //matrixStack.popMatrix();
     }
 

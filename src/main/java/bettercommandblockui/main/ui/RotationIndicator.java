@@ -3,7 +3,7 @@ package bettercommandblockui.main.ui;
 import bettercommandblockui.main.BetterCommandBlockUI;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.gui.narration.NarrationElementOutput;
 import net.minecraft.client.gui.components.AbstractWidget;
@@ -34,12 +34,12 @@ public class RotationIndicator extends AbstractWidget {
     }
 
     @Override
-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BetterCommandBlockUI.COMPASS_FRAME, getX(), getY(), 32, 32);
+    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+        graphics.blitSprite(GuiPipeline.TEXTURED, BetterCommandBlockUI.COMPASS_FRAME, getX(), getY(), 32, 32);
         graphics.pose().pushMatrix();
         graphics.pose().translate(getX() + 16, getY() + 16);
         graphics.pose().rotate((float) ((angle + 1) * Math.PI));
-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BetterCommandBlockUI.COMPASS_NEEDLE, -16, -16, 32, 32);
+        graphics.blitSprite(GuiPipeline.TEXTURED, BetterCommandBlockUI.COMPASS_NEEDLE, -16, -16, 32, 32);
         graphics.pose().popMatrix();
     }
 

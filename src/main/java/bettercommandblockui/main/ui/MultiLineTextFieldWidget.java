@@ -8,10 +8,10 @@ import bettercommandblockui.mixin.EditBoxAccessor;
 import com.google.common.collect.Lists;
 import com.mojang.blaze3d.platform.InputConstants;
 import com.mojang.blaze3d.systems.RenderSystem;
-import me.shurik.betterhighlighting.api.BuiltinGrammar;
+/*import me.shurik.betterhighlighting.api.BuiltinGrammar;
 import me.shurik.betterhighlighting.api.TextMateRegistry;
 import me.shurik.betterhighlighting.api.syntax.Tokenizer;
-import static me.shurik.betterhighlighting.api.syntax.Tokenizer.command;
+import static me.shurik.betterhighlighting.api.syntax.Tokenizer.command;*/
 import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.SharedConstants;
 import net.minecraft.client.Minecraft;
@@ -101,9 +101,9 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
     }
 
     @Override
-    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta){
+    public void extractWidgetRenderState(final GuiGraphicsExtractor graphics){
         //TODO: render line at x of cursor if currently at parenthesis
-        timeSinceClick += delta/20.0f;
+        timeSinceClick += graphics.deltaTracker().getGameTimeDeltaTicks()/20.0f;
         int color;
         if (!this.isVisible()) {
             return;
@@ -118,7 +118,7 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
 
         if(hasCommandSuggestor) {
             if(lines.isEmpty()){
-                renderSuggestor(graphics, mouseX, mouseY);
+                renderSuggestor(graphics);
                 return;
             }
 
@@ -135,8 +135,8 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
             this.drawRawText(graphics, accessor.getValue(), this.getX() + 5, this.getY() + 5, color);
         }
 
-        scrollX.extractRenderState(graphics, mouseX, mouseY, delta);
-        scrollY.extractRenderState(graphics, mouseX, mouseY, delta);
+        scrollX.extractRenderState(graphics);
+        scrollY.extractRenderState(graphics);
 
         if(!hasCommandSuggestor) return;
 
@@ -200,13 +200,13 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
             graphics.textHighlight(x1, y, x2, y + 10, true);
         }
 
-        renderSuggestor(graphics, mouseX, mouseY);
+        renderSuggestor(graphics);
     }
 
-    private void renderSuggestor(GuiGraphicsExtractor graphics, int mouseX, int mouseY){
+    private void renderSuggestor(GuiGraphicsExtractor graphics){
         if(suggestor.getY() > getY() + getHeight() || suggestor.getY() < getY()) return;
         if(suggestor.getX() > getX() + getWidth() || suggestor.getX() < getX()) return;
-        suggestor.extractRenderState(graphics, mouseX, mouseY);
+        suggestor.extractRenderState(graphics);
     }
 
     private void drawColoredLine(GuiGraphicsExtractor graphics, String content, int x, int y, int lineIndex){
@@ -835,9 +835,9 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
             textColors.add(new Pair<>(suggestor.getColor(p.getA()),p.getB()));
         }
 
-        if(!text.isEmpty() && FabricLoader.getInstance().isModLoaded("better-highlighting")){
+        /*if(!text.isEmpty() && FabricLoader.getInstance().isModLoaded("better-highlighting")){
             transformTokenOutput(Tokenizer.tokenizeAndFormatComponent(text, BuiltinGrammar.mcfunction(), TextMateRegistry.instance().getCurrentTheme()).getSiblings());
-        }
+        }*/
 
         maxLineWidth = 0;
         for(String line : lines){

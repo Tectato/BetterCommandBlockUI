@@ -48,4 +48,13 @@ public class ColorPicker {
         return Integer.toHexString(getInteger(includeAlpha));
     }
 
+    public static String getFloatArray(boolean includeAlpha){
+        return roundedFloat(r) + "," + roundedFloat(g) + "," + roundedFloat(b) + (includeAlpha ? ("," + roundedFloat(a)) : "");
+    }
+
+    private static String roundedFloat(int value){
+        float exact = value/255f;
+        return "" + (Math.round(exact * 100f) / 100f);
+    }
+
 }

@@ -42,8 +42,8 @@ public class ColorScrollbarWidget extends ScrollbarWidget{
     }
 
     @Override
-    protected void renderSlider(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float delta) {
-        boolean highlighted = (this.checkHovered(mouseX, mouseY) || this.dragging);
+    protected void renderSlider(GuiGraphicsExtractor graphics) {
+        boolean highlighted = (this.isHovered || this.dragging);
         int posX = this.getX() + (int)(pos * (length - barLength));
         int posY = this.getY();
         graphics.fill(posX, posY, posX + 1, posY + 9, highlighted ? 0xFFFFFFFF : 0xFFA0A0A0);
