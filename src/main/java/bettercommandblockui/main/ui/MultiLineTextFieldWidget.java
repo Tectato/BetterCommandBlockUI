@@ -635,7 +635,7 @@ public class MultiLineTextFieldWidget extends EditBox implements GuiEventListene
     private void formatText(String text) {
         Font textRenderer = Minecraft.getInstance().font;
         textColors = new LinkedList<>();
-        List<Pair<Integer,Integer>> colorIndices = suggestor.getColors(text, 0);
+        List<Pair<Integer,Integer>> colorIndices = suggestor.getColors(text);
         Stack<Integer> colorStack = new Stack<>();
         int currentColorListIndex = 0;
         int currentHighlightColor = 0;

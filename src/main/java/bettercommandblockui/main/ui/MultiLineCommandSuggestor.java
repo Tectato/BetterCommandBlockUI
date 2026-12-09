@@ -83,7 +83,7 @@ public class MultiLineCommandSuggestor extends CommandSuggestions {
      *  1   - Info
      *  2-7 - Highlight
      */
-    public List<Pair<Integer,Integer>> getColors(String original, int firstCharacterIndex) {
+    public List<Pair<Integer,Integer>> getColors(String text) {
         if(accessor.bcbui$getCurrentParse() == null){
             return new ArrayList<Pair<Integer,Integer>>();
         }
@@ -93,24 +93,27 @@ public class MultiLineCommandSuggestor extends CommandSuggestions {
         ArrayList<Pair<Integer,Integer>> list = Lists.newArrayList();
         list.add(new Pair<>(1,0));
         int colorIndex = -1;
-        CommandContextBuilder<?> context = parse.getContext().getLastChild();
+        CommandContextBuilder<?> context = parse.getContext();
         do {
-            for (ParsedArgument<?, ?> parsedArgument : context.getArguments().values()) {
-                int k;
+            for (ParsedArgument<?, ?> argument : context.getArguments().values()) {
                 colorIndex = bumpColorIndex(colorIndex);
-                if ((k = Math.max(parsedArgument.getRange().getStart() - firstCharacterIndex, 0)) >= original.length())
+
+                int start = Math.max(argument.getRange().getStart(), 0);
+                if (start >= text.length()) {
                     break;
-                int l = Math.min(parsedArgument.getRange().getEnd() - firstCharacterIndex, original.length());
-                if (l <= 0) continue;
-                list.add(new Pair<>(colorIndex + 2, k));
-                list.add(new Pair<>(1, l));
+                }
+
+                int end = Math.min(argument.getRange().getEnd(), text.length());
+
+                list.add(new Pair<>(colorIndex + 2, start));
+                list.add(new Pair<>(1, end));
             }
             context = context.getChild();
         } while (context != null);
 
 
-        if (parse.getReader().canRead() && (m = Math.max(parse.getReader().getCursor() - firstCharacterIndex, 0)) < original.length()) {
-            int n = Math.min(m + parse.getReader().getRemainingLength(), original.length());
+        if (parse.getReader().canRead() && (m = Math.max(parse.getReader().getCursor(), 0)) < text.length()) {
+            int n = Math.min(m + parse.getReader().getRemainingLength(), text.length());
             list.add(new Pair<>(0, m));
         }
         return list;
